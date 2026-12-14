@@ -1,0 +1,136 @@
+
+#include <stdio.h>
+#include <stdlib.h>
+#include <conio.h>
+#include <windows.h>
+#include <time.h>
+
+#define WIDTH 60
+#define GROUND 15
+
+int main(void)
+{
+    int dinoY = GROUND;
+    int jump = 0;
+    int velocity = 0;
+
+    int cactusX = WIDTH - 1;
+    int score = 0;
+    int speed = 100;
+    int gameOver = 0;
+
+    srand((unsigned int)time(NULL));
+
+    while (1)
+    {
+        system("cls");
+
+        // Управление
+        if (_kbhit())
+        {
+            char key = _getch();
+
+            if (key == ' ' && dinoY == GROUND)
+            {
+                velocity = -4;
+                jump = 1;
+            }
+
+            if (key == 'q' || key == 'Q')
+                return 0;
+        }
+
+        // Прыжок
+        if (jump)
+        {
+            dinoY += velocity;
+            velocity++;
+
+            if (dinoY >= GROUND)
+            {
+                dinoY = GROUND;
+                jump = 0;
+            }
+        }
+
+        // Движение кактуса
+        cactusX--;
+
+        if (cactusX < 0)
+        {
+            cactusX = WIDTH - 1;
+            score += 10;
+        }
+
+        // Столкновение
+        if (cactusX >= 2 && cactusX <= 4 && dinoY >= GROUND)
+        {
+            gameOver = 1;
+        }
+
+        if (gameOver)
+        {
+            printf("\n\n");
+            printf("          GAME OVER!\n");
+            printf("          SCORE: %d\n\n", score);
+            printf("          R - Restart\n");
+            printf("          Q - Exit\n");
+
+            while (1)
+            {
+                char key = _getch();
+
+                if (key == 'r' || key == 'R')
+                    break;
+
+                if (key == 'q' || key == 'Q')
+                    return 0;
+            }
+
+            dinoY = GROUND;
+            jump = 0;
+            velocity = 0;
+            cactusX = WIDTH - 1;
+            score = 0;
+            speed = 100;
+            gameOver = 0;
+
+            continue;
+        }
+
+        // Отрисовка
+        printf("GOOGLE DINO - CONSOLE EDITION\n");
+        printf("Score: %d\n\n", score);
+
+        for (int y = 0; y <= GROUND; y++)
+        {
+            for (int x = 0; x < WIDTH; x++)
+            {
+                if (y == dinoY && x == 3)
+                    printf("@");
+
+                else if (y == GROUND && x == cactusX)
+                    printf("#");
+
+                else if (y == GROUND)
+                    printf("_");
+
+                else
+                    printf(" ");
+            }
+
+            printf("\n");
+        }
+
+        printf("\nSPACE - Jump | Q - Exit\n");
+
+        // Увеличение сложности
+        if (score > 0 && score % 50 == 0 && speed > 40)
+            speed -= 5;
+
+        Sleep(speed);
+        score++;
+    }
+
+    return 0;
+}
